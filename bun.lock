@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "colors",
+      "dependencies": {
+        "colorjs.io": "0.7.0-alpha.2",
+      },
+    },
+  },
+  "packages": {
+    "colorjs.io": ["colorjs.io@0.7.0-alpha.2", "", {}, "sha512-eSklzthBv0ZYPBOLjvN95H2m0IbTdt4rr+ehieg/Y+ZHk6n8vBWVK6cWdVaNHSXKLgLe5/yTvNIkEm63qSQ4gA=="],
+  }
+}

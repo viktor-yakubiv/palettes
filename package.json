@@ -1,0 +1,8 @@
+{
+  "name": "@yakubiv/palettes",
+  "type": "module",
+  "module": "generator.js",
+  "dependencies": {
+    "colorjs.io": "0.7.0-alpha.2"
+  }
+}
