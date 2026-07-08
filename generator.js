@@ -62,7 +62,7 @@ const generate = (
 ) => {
 	if (!Array.isArray(values)) {
 		options = Object.assign({}, DEFAULT_OPTIONS, values)
-		values = [...DEFAULT_VALUES]
+		values = options.values ?? [...DEFAULT_VALUES]
 	} else {
 		options = Object.assign(options, DEFAULT_OPTIONS, options)
 	}

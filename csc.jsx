@@ -61,7 +61,9 @@ const table = (
 			{values.map(i => <th scope="col">{100 * i} %</th>)}
 		</thead>
 		<tbody>
-			{Object.values(palette).filter(({ hide }) => !hide).map(config => Palette(config))}
+			{Object.values(palette)
+				.filter(({ hide }) => !hide)
+				.map(config => Palette({ ...config, format: 'hex' }))}
 		</tbody>
 	</table>
 )
@@ -83,19 +85,19 @@ const page = (
 console.log('<!doctype html>')
 console.log(toHtml(page))
 
-function Palette({ name, tones }) {
+function Palette({ name, tones, format }) {
 	return (
 		<tr>
 			<th scope="row">{name}</th>
-			{tones.map(c => ColorCell(c))}
+			{tones.map(color => ColorCell({ color, format }))}
 		</tr>
 	)
 }
 
-function ColorCell(color) {
+function ColorCell({ color, format }) {
 	return (
-		<td style={`--color: ${color.toString({ format: 'oklch' })}`}>
-			{ColorCaption(color)}
+		<td style={`--color: ${color.toString({ format })}`}>
+			{color.toString({ format })}
 		</td>
 	)
 }
@@ -124,7 +126,7 @@ function ColorCaption(color) {
 
 function stringifyColor(key, value) {
 	if (key === 'tones') {
-		return value.map(c => c.display())
+		return value.map(c => c.toString({ format: 'hex' }))
 	}
 
 	return value
