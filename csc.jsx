@@ -5,11 +5,17 @@ import { toHtml } from 'hast-util-to-html'
 import generate from './generator'
 
 
-const indices = Array.from(new Array(9), (_, i) => i + 1)
+const values = [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
 
 // const neutral = new Color('oklch(56% 0.021 213.5)')
 const neutral = new Color('#606060')
 const primary = new Color('#00549C')
+
+const parameters = {
+	values,
+	// minLightness: 28,
+	// maxLightness: 95,
+}
 
 const palette = {
 	neutral: {
@@ -23,27 +29,27 @@ const palette = {
 	},
 	blue:  {
 		name: 'Синій',
-		tones: generate(primary),
+		tones: generate(primary, parameters),
 		primary: true,
 	},
 	green: {
 		name: 'Зелений',
-		tones: generate(new Color('oklch(72.3% 0.219 149.579)')),
+		tones: generate(new Color('oklch(71.55% 0.219 149.579)'), parameters),
 	},
 	lime:  {
 		name: 'Салатовий',
-		tones: generate(new Color('oklch(76.8% 0.233 130.85)')),
+		tones: generate(new Color('oklch(76.80% 0.233 130.85)'), parameters),
 		hide: true,
 		optional: true,
 	},
 	amber: {
 		name: 'Золотистий',
-		tones: generate(new Color('oklch(82.8% 0.189 84.429)')),
+		tones: generate(new Color('oklch(80.55% 0.189  84.4)'), parameters),
 		optional: true,
 	},
 	red: {
 		name: 'Червоний (КНУ)',
-		tones: generate(new Color('#E71516')),
+		tones: generate(new Color('#E71516'), parameters),
 		primary: true,
 	},
 }
@@ -52,7 +58,7 @@ const table = (
 	<table class="palette">
 		<thead>
 			<th></th>
-			{indices.map(i => <th scope="col">{i * 10} %</th>)}
+			{values.map(i => <th scope="col">{100 * i} %</th>)}
 		</thead>
 		<tbody>
 			{Object.values(palette).filter(({ hide }) => !hide).map(config => Palette(config))}
