@@ -1,6 +1,7 @@
 import Color from 'colorjs.io'
 
-const { abs, cos, exp, sin } = Math
+const { abs, cos, exp, sin, acos } = Math
+const { PI } = Math
 
 const range = (start, stop, step = 1) =>
 	Array.from(Array((stop - start) / step + 1), (_, i) => start + i * step)
@@ -53,6 +54,31 @@ const chroma = (value, parameters = DEFAULT_OPTIONS) => {
 
 	const scaleFactor = -1 * (valueRange ** 2) / Math.log(endChroma / maxChroma)
 	return bell(value - baseValue, scaleFactor) * maxChroma
+}
+
+const lightness = (x, scaleFactor = 2) => x ** (1 / scaleFactor)
+const inverseLightness = (l, scaleFactor = 2) => l ** scaleFactor
+
+const chroma1 = (x, scaleFactor = 1, maxChroma = 0.4) =>
+	maxChroma * cos(((x - 0.5) * 2) ** scaleFactor * PI / 2)
+
+export function tones(color, params = DEFAULT_OPTIONS) {
+	const base = color
+	const {
+		lightnessScaleFactor,
+		chromaScaleFactor,
+	} = params
+
+	const baseLightness = base.oklch.l / (base.oklch.l > 1 ? 100 : 1)
+	const baseValue = inverseLightness(baseLightness, lightnessScaleFactor)
+	const baseChroma = base.oklch.c
+	const maxChroma = baseChroma / chroma1(baseValue, chromaScaleFactor, 1)
+	console.log(baseChroma, maxChroma)
+
+	const l = x => lightness(x, lightnessScaleFactor)
+	const c = x => chroma1(x, chromaScaleFactor, maxChroma)
+	const h = x => base.oklch.h
+	return x => new Color('oklch', [l(x), c(x), h(x)])
 }
 
 const generate = (
@@ -112,5 +138,6 @@ export default generate
 
 if (process.argv?.[1] === new URL(import.meta.url).pathname) {
 	const primary = new Color('#00549C')
-	console.log(generate(primary).map(color => color.display()))
+	// console.log(generate(primary).map(color => color.display()))
+	tones(primary)
 }
