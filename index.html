@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang=en>
+	<head>
+		<script type=importmap>
+			{
+				"imports": {
+					"colorjs.io": "./node_modules/colorjs.io/dist/color.min.js"
+				}
+			}
+		</script>
+		<link rel=stylesheet href=palette.css>
+	</head>
+
+	<table id=palette class=palette>
+		<thead>
+			<tr>
+				<th></th>
+				<th scope="col"><data value="0.10">10&nnbsp;%</data></th>
+				<th scope="col"><data value="0.20">20&nnbsp;%</data></th>
+				<th scope="col"><data value="0.30">30&nnbsp;%</data></th>
+				<th scope="col"><data value="0.40">40&nnbsp;%</data></th>
+				<th scope="col"><data value="0.50">50&nnbsp;%</data></th>
+				<th scope="col"><data value="0.60">60&nnbsp;%</data></th>
+				<th scope="col"><data value="0.70">70&nnbsp;%</data></th>
+				<th scope="col"><data value="0.80">80&nnbsp;%</data></th>
+				<th scope="col"><data value="0.90">90&nnbsp;%</data></th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th scope="row">
+					<input value="#00549C">
+				</th>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td>
+					<button id="add-row-button">Add color</button>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<script type=module src=generator.js></script>
+</html>

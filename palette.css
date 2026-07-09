@@ -1,0 +1,47 @@
+:root {
+	font-family: system-ui, sans-serif;
+}
+
+table.palette {
+	inline-size: 100%;
+	border-collapse: separate;
+	border-spacing: 1rem;
+}
+
+.palette tbody th {
+	text-align: start;
+}
+
+.palette li,
+.palette tbody td {
+	box-sizing: border-box;
+	padding: 1rem;
+	border-radius: 1rem;
+	background-color: var(--color);
+	color: contrast-color(var(--color));
+	border: 1.5px solid hsl(none 0 0 / 12%);
+}
+
+.palette dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	margin-block: 0;
+	aspect-ratio: 1;
+}
+
+.palette dl > div {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+}
+
+.palette dt {
+	font-weight: bold;
+
+	&::after {
+		content: ':';
+	}
+}
+
+.palette dd {}
