@@ -2,14 +2,33 @@ import Color from 'colorjs.io'
 import { h } from 'hastscript'
 import { format } from 'hast-util-format'
 import { toHtml } from 'hast-util-to-html'
-import generate from './generator'
+import generate, { tones } from './generator'
 
+const range = (start, stop, step = 1) =>
+	Array.from(Array((stop - start) / step + 1), (_, i) => start + i * step)
 
-const values = [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+// const values = [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+const values = [
+	0.05,
+	0.10,
+	0.15,
+	0.20,
+	0.25,
+	0.30,
+	0.40,
+	0.50,
+	0.60,
+	0.70,
+	0.80,
+	0.90,
+	0.95,
+]
 
 // const neutral = new Color('oklch(56% 0.021 213.5)')
 const neutral = new Color('#606060')
 const primary = new Color('#00549C')
+
+const primaryTone = tones(primary, { chromaScaleFactor: 1 })
 
 const parameters = {
 	values,
@@ -29,7 +48,7 @@ const palette = {
 	},
 	blue:  {
 		name: 'Синій',
-		tones: generate(primary, parameters),
+		tones: values.map(x => primaryTone(x)),
 		primary: true,
 	},
 	green: {
@@ -63,7 +82,7 @@ const table = (
 		<tbody>
 			{Object.values(palette)
 				.filter(({ hide }) => !hide)
-				.map(config => Palette({ ...config, format: 'hex' }))}
+				.map(config => Palette({ ...config, format: 'oklch' }))}
 		</tbody>
 	</table>
 )

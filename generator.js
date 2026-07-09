@@ -73,7 +73,6 @@ export function tones(color, params = DEFAULT_OPTIONS) {
 	const baseValue = inverseLightness(baseLightness, lightnessScaleFactor)
 	const baseChroma = base.oklch.c
 	const maxChroma = baseChroma / chroma1(baseValue, chromaScaleFactor, 1)
-	console.log(baseChroma, maxChroma)
 
 	const l = x => lightness(x, lightnessScaleFactor)
 	const c = x => chroma1(x, chromaScaleFactor, maxChroma)
