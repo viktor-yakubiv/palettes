@@ -11,6 +11,17 @@
 		<link rel=stylesheet href=palette.css>
 	</head>
 
+	<p>
+		<label for=format-select>Format</label>
+		<select id=format-select>
+			<option value=>Auto</option>
+			<option value=hex>Hex</option>
+			<option value=rgb>RGB</option>
+			<option value=hsl>HSL</option>
+			<option value=oklch>OKLCH</option>
+		</select>
+	</p>
+
 	<table id=palette class=palette>
 		<thead>
 			<tr>
@@ -29,7 +40,8 @@
 		<tbody>
 			<tr>
 				<th scope="row">
-					<input value="#00549C">
+					<input name=name value="Blue">
+					<input name=color value="#00549C">
 				</th>
 				<td></td>
 				<td></td>
@@ -50,6 +62,8 @@
 			</tr>
 		</tfoot>
 	</table>
+
+	<button id="export-button">Download as JSON</button>
 
 	<script type=module src=generator.js></script>
 </html>
