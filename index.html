@@ -8,70 +8,97 @@
 				}
 			}
 		</script>
+		<link
+			rel="stylesheet"
+			href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.blue.min.css"
+		>
+		<style media=screen>:root, :host { --pico-font-size: 100% }</style>
 		<link rel=stylesheet href=palette.css>
 	</head>
+	
+	<header class=container>
+		<hgroup>
+			<h1>Palette generator</h1>
+			<p>
+				A tool,
+				helping to create harmonic colour tones.
+			</p>
+		</hgroup>
+	</header>
 
-	<p>
-		<label for=format-select>Format</label>
-		<select id=format-select>
-			<option value=>Auto</option>
-			<option value=hex>Hex</option>
-			<option value=rgb>RGB</option>
-			<option value=hsl>HSL</option>
-			<option value=oklch>OKLCH</option>
-		</select>
-	</p>
+	<div class=container>
+		<p>
+			<label for=format-select>Format</label>
+			<select id=format-select>
+				<option value=>Auto</option>
+				<option value=hex>Hex</option>
+				<option value=rgb>RGB</option>
+				<option value=hsl>HSL</option>
+				<option value=oklch>OKLCH</option>
+			</select>
+		</p>
+	</div>
 
-	<table id=palette class=palette>
-		<thead>
-			<tr>
-				<th></th>
-				<th scope="col"><data value="0.10">10&#x202f;%</data></th>
-				<th scope="col"><data value="0.15">15&#x202f;%</data></th>
-				<th scope="col"><data value="0.20">20&#x202f;%</data></th>
-				<th scope="col"><data value="0.25">25&#x202f;%</data></th>
-				<th scope="col"><data value="0.30">30&#x202f;%</data></th>
-				<th scope="col"><data value="0.35">35&#x202f;%</data></th>
-				<th scope="col"><data value="0.40">40&#x202f;%</data></th>
-				<th scope="col"><data value="0.45">40&#x202f;%</data></th>
-				<th scope="col"><data value="0.50">50&#x202f;%</data></th>
-				<th scope="col"><data value="0.60">60&#x202f;%</data></th>
-				<th scope="col"><data value="0.70">70&#x202f;%</data></th>
-				<th scope="col"><data value="0.80">80&#x202f;%</data></th>
-				<th scope="col"><data value="0.90">90&#x202f;%</data></th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr>
-				<th scope="row">
-					<input name=name value="Blue">
-					<input name=color value="#00549C">
-				</th>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-		</tbody>
-		<tfoot>
-			<tr>
-				<td>
-					<button id="add-row-button">Add color</button>
-				</td>
-			</tr>
-		</tfoot>
-	</table>
-
-	<button id="export-button">Download as JSON</button>
+	<div class=palette>
+		<table id=palette>
+			<colgroup colspan=2><col><col></colgroup>
+			<colgroup colspan=100></colgroup>
+			<thead>
+				<tr>
+					<th scppe=col rowspan=2>Name</th>
+					<th scope=col rowspan=2>Base value</th>
+					<th colspan=100 class=center>Tones</th>
+				<tr>
+					<th scope="col"><data value="0.10">10&#x202f;%</data></th>
+					<th scope="col"><data value="0.15">15&#x202f;%</data></th>
+					<th scope="col"><data value="0.20">20&#x202f;%</data></th>
+					<th scope="col"><data value="0.25">25&#x202f;%</data></th>
+					<th scope="col"><data value="0.30">30&#x202f;%</data></th>
+					<th scope="col"><data value="0.35">35&#x202f;%</data></th>
+					<th scope="col"><data value="0.40">40&#x202f;%</data></th>
+					<th scope="col"><data value="0.45">40&#x202f;%</data></th>
+					<th scope="col"><data value="0.50">50&#x202f;%</data></th>
+					<th scope="col"><data value="0.60">60&#x202f;%</data></th>
+					<th scope="col"><data value="0.70">70&#x202f;%</data></th>
+					<th scope="col"><data value="0.80">80&#x202f;%</data></th>
+					<th scope="col"><data value="0.90">90&#x202f;%</data></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">
+							<input name=name value="Blue">
+					<th>
+							<input name=color value="#00549C">
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+					<td><data class=color></data></td>
+				</tr>
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan=100>
+						<div class=flex>
+							<p>
+								<button id="add-row-button">Add color</button>
+							<p class=end>
+								<button id="export-button">Download as JSON</button>
+						</div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
 
 	<script type=module src=generator.js></script>
 </html>

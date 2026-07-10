@@ -53,18 +53,21 @@ function update(row) {
 	let color
 	try {
 		color = new Color(colorRepr)
+		colorInput.removeAttribute('aria-invalid')
 	} catch {
 		// Could not parse a color error:
 		// likely an incomplete input.
+		colorInput.setAttribute('aria-invalid', true)
 		return
 	}
 
 	const tone = tones(color)
-	const toneElements = row.querySelectorAll('td')
-	toneElements.forEach((cell, i) => {
+	const colorElements = row.querySelectorAll('td data.color')
+	colorElements.forEach((colorElement, i) => {
 		const value = values[i]
 		const colorRepr = tone(value).toString({ format })
-		cell.style.setProperty('--color', colorRepr)
+		colorElement.value = colorRepr
+		colorElement.style.setProperty('--color', colorRepr)
 		// cell.textContent = colorRepr
 	})
 }
@@ -83,8 +86,8 @@ function exportFile(container) {
 	const result = {}
 	palette.querySelectorAll('tbody tr').forEach(colorRow => {
 		const name = colorRow.querySelector('input[name="name"]').value
-		const tones = Array.from(colorRow.querySelectorAll('td'),
-			cell => cell.style.getPropertyValue('--color'))
+		const tones = Array.from(colorRow.querySelectorAll('td data.tone'),
+			colorElement => colorElement.value)
 
 		values.forEach((value, i) => {
 			const key = `${name} ${100 * value}%`
