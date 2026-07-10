@@ -1,42 +1,56 @@
 import Color from 'colorjs.io'
 import { tones } from './tones.js'
 
-let format
+const LOCAL_STORAGE_KEY = 'palette'
+
+const displayFormatSelect = () => document.getElementById('format-select')
+const displayFormat = () => displayFormatSelect().value ?? undefined
+
+const paletteContainer = () =>
+	document.getElementById('palette')
+
+const valueContainers = (container) =>
+	Array.from((container ?? paletteContainer()).querySelectorAll('thead data'))
+
+const values = (container) => valueContainers(container)
+	.map(({ value }) => parseFloat(value))
+
+const colorContainers = (container) =>
+	Array.from((container ?? paletteContainer()).querySelectorAll('tbody tr'))
+
+const toneElements = (container) =>
+	Array.from((container ?? paletteContainer()).querySelectorAll('data.color'))
+
+const colorNameInput = (container) =>
+	container.querySelector('input[name="name"]')
+
+const colorBaseInput = (container) =>
+	container.querySelector('input[name="color"]')
 
 window.addEventListener('load', () => {
-	const paletteContainer = document.getElementById('palette')
-	const colorContainers = paletteContainer.querySelectorAll('tbody tr')
-	colorContainers.forEach(row => update(row))
+	const container = paletteContainer()
 
-	paletteContainer.addEventListener('input', (event) => {
+	container.addEventListener('input', (event) => {
 		const row = event.target.closest('tr')
 		update(row)
 	})
 
 	const formatSelect = document.getElementById('format-select')
-	formatSelect.addEventListener('change', (event) => {
-		const { value } = event.target
-		format = value || undefined
-		updateAll(paletteContainer)
-	})
+	formatSelect.addEventListener('change', () => { updateAll(container) })
 
 	const addRowButton = document.getElementById('add-row-button')
-	addRowButton.addEventListener('click', () => {
-		const tableBody = paletteContainer.querySelector('tbody')
-		const lastRow = tableBody.querySelector('tr:last-of-type')
-		const newRow = lastRow.cloneNode(true)
-
-		const nameInput = newRow.querySelector('input[name="name"]')
-		const colorIndex = parseInt(nameInput.value.match(/\d+$/)?.at(0) ?? 0, 10)
-		nameInput.value = nameInput.value.replace(/\s?\d*$/, ' ' + (colorIndex + 1))
-
-		lastRow.insertAdjacentElement('afterend', newRow)
-	})
+	addRowButton.addEventListener('click', () => { addColor(container) })
 
 	const exportButton = document.getElementById('export-button')
-	exportButton.addEventListener('click', () => {
-		exportFile(paletteContainer)
-	})
+	exportButton.addEventListener('click', () => { exportFile(container) })
+
+	try {
+		restoreMemory()
+	} catch {
+		// Restoration error
+	}
+
+	updateAll(container)
 })
 
 /**
@@ -44,8 +58,6 @@ window.addEventListener('load', () => {
  */
 function update(row) {
 	const container = row.closest('table')
-	const values = Array.from(container.querySelectorAll('thead data'),
-		({ value }) => parseFloat(value))
 
 	const colorInput = row.querySelector('input[name="color"]')
 	const colorRepr = colorInput.value
@@ -62,34 +74,35 @@ function update(row) {
 	}
 
 	const tone = tones(color)
+	const format = displayFormat()
 	const colorElements = row.querySelectorAll('td data.color')
 	colorElements.forEach((colorElement, i) => {
-		const value = values[i]
+		const value = values(container)[i]
 		const colorRepr = tone(value).toString({ format })
 		colorElement.value = colorRepr
 		colorElement.style.setProperty('--color', colorRepr)
 		// cell.textContent = colorRepr
 	})
+
+	saveMemory()
 }
 
 function updateAll(container) {
-	container.querySelectorAll('tbody tr').forEach(row => update(row))
+	colorContainers(container ?? paletteContainer()).forEach(row => update(row))
 }
 
 /**
  * @param {HTMLTableElement} container
  */
 function exportFile(container) {
-	const values = Array.from(container.querySelectorAll('thead data'),
-		({ value }) => parseFloat(value))
-
 	const result = {}
-	palette.querySelectorAll('tbody tr').forEach(colorRow => {
-		const name = colorRow.querySelector('input[name="name"]').value
-		const tones = Array.from(colorRow.querySelectorAll('td data.tone'),
-			colorElement => colorElement.value)
 
-		values.forEach((value, i) => {
+	colorContainers(container).forEach(colorContainer => {
+		const name = colorNameInput(colorContainer).value
+		const tones = toneElements(colorContainer)
+			.map(toneElement => toneElement.value)
+
+		values(container).forEach((value, i) => {
 			const key = `${name} ${100 * value}%`
 			const tone = tones[i]
 			result[key] = tone
@@ -117,4 +130,42 @@ function downloadText(filename, text) {
   a.remove()
 
   URL.revokeObjectURL(url)
+}
+
+function addColor(container) {
+	if (container == null) container = paletteContainer()
+	const tableBody = container.querySelector('tbody')
+	const lastRow = tableBody.querySelector('tr:last-of-type')
+	const newRow = lastRow.cloneNode(true)
+
+	const nameInput = newRow.querySelector('input[name="name"]')
+	const colorIndex = parseInt(nameInput.value.match(/\d+$/)?.at(0) ?? 0, 10)
+	nameInput.value = nameInput.value.replace(/\s?\d*$/, ' ' + (colorIndex + 1))
+
+	lastRow.insertAdjacentElement('afterend', newRow)
+
+	return newRow
+}
+
+function saveMemory(storageKey = LOCAL_STORAGE_KEY) {
+	const config = {
+		values: values(),
+		colors: colorContainers().map((container) => ({
+			name: container.querySelector('input[name="name"]').value,
+			base: container.querySelector('input[name="color"]').value,
+		})),
+	}
+	window.localStorage.setItem(storageKey, JSON.stringify(config))
+}
+
+function restoreMemory(storageKey = LOCAL_STORAGE_KEY) {
+	const data = window.localStorage.getItem(storageKey)
+	const config = JSON.parse(data)
+
+	const rows = colorContainers()
+	config.colors.forEach(({ name, base }, i) => {
+		const row = rows[i] ?? addColor()
+		colorNameInput(row).value = name
+		colorBaseInput(row).value = base
+	})
 }
