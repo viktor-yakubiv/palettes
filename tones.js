@@ -1,6 +1,11 @@
 import Color from 'colorjs.io'
 
-const { cos, sin } = Math
+/**
+ * Received by converting rgb(100% 0 0) to OKLCH
+ */
+const HUE_0 = 29.234
+
+const { cos, sin, asin } = Math
 const { PI } = Math
 
 const range = (start, stop, step = 1) =>
@@ -27,7 +32,7 @@ const DEFAULT_VALUES = range(1, 9, 1).map(n => n / 10)
 const DEFAULT_PARAMETERS = {
 	lightnessScaleFactor: 2,
 	chromaScaleFactor: 1,
-	maxHueShift: 10,
+	maxHueShift: 30,
 }
 
 const round = (n, precision = 0.05) => Math.round(n / precision) * precision
@@ -40,8 +45,12 @@ const inverseLightness = (l, scaleFactor = 2) => l ** scaleFactor
 const chroma = (x, scaleFactor = 1, maxChroma = 0.4) =>
 	maxChroma * cos(((x - 0.5) * 2) ** scaleFactor * PI / 2)
 
-const hue = (l, baseHue, maxHueShift = DEFAULT_PARAMETERS.maxHueShift) =>
-	baseHue + l * maxHueShift * sin(rad(baseHue - 180))
+const hue = (l, baseHue, maxShift = DEFAULT_PARAMETERS.maxHueShift) =>
+	baseHue - (asin(l) / (PI - rad(HUE_0))) * maxShift
+
+const inverseHue = (l, h, maxShift = DEFAULT_PARAMETERS.maxHueShift) =>
+	h + (asin(l) / (PI - rad(HUE_0))) * maxShift
+
 
 /**
  * @param {Color} color
@@ -54,6 +63,7 @@ export function tones(color, params = DEFAULT_PARAMETERS) {
 	const {
 		lightnessScaleFactor,
 		chromaScaleFactor,
+		maxHueShift,
 	} = params
 
 	const baseLightness = base.oklch.l / (base.oklch.l > 1 ? 100 : 1)
@@ -62,12 +72,11 @@ export function tones(color, params = DEFAULT_PARAMETERS) {
 	const baseChroma = base.oklch.c
 	const maxChroma = baseChroma / chroma(baseValue, chromaScaleFactor, 1)
 
-	const baseHue = base.oklch.h
-	const { maxHueShift } = params
+	const baseHue = inverseHue(baseLightness, base.oklch.h, maxHueShift)
 
 	const l = x => lightness(x, lightnessScaleFactor)
 	const c = x => chroma(x, chromaScaleFactor, maxChroma)
-	const h = x => baseHue
+	const h = x => hue(lightness(x, lightnessScaleFactor), baseHue, maxHueShift)
 	return x => new Color('oklch', [l(x), c(x), h(x)])
 }
 
