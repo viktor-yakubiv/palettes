@@ -95,18 +95,21 @@ function updateAll(container) {
  * @param {HTMLTableElement} container
  */
 function exportFile(container) {
-	const result = {}
-
-	colorContainers(container).forEach(colorContainer => {
+	const result = colorContainers(container).map(colorContainer => {
 		const name = colorNameInput(colorContainer).value
+		const base = colorBaseInput(colorContainer).value
 		const tones = toneElements(colorContainer)
 			.map(toneElement => toneElement.value)
 
-		values(container).forEach((value, i) => {
-			const key = `${name} ${100 * value}%`
-			const tone = tones[i]
-			result[key] = tone
-		})
+		return {
+			name,
+			base,
+			tones: Object.fromEntries(values().map((value, i) => {
+				const key = `${100 * value}%`
+				const tone = tones[i]
+				return [key, tone]
+			}))
+		}
 	})
 
 	const fileData = JSON.stringify(result, null, 2)
